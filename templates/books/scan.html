@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Muqova skaneri — OmniBook{% endblock %}
+{% block content %}
+
+<section class="lib-header">
+  <div class="lib-header__inner">
+    <div class="lib-header__ornament" aria-hidden="true">◉</div>
+    <h1 class="display">Arxiv Muqova Skaneri</h1>
+    <p class="lede" style="margin: 0 auto; font-style: italic;">
+      «Asar muqovasini rasmga olib yuklang — semantik texnologiyamiz uni arxivdan topib beradi.»
+    </p>
+  </div>
+</section>
+
+<section class="section" style="max-width:680px; margin: 32px auto;">
+  <form class="scan-form" method="post" enctype="multipart/form-data" style="border: 2px dashed var(--rule); padding: 48px 32px; text-align: center; background: rgba(255,255,255,.3);">
+    {% csrf_token %}
+    <div style="font-size: 40px; color: var(--gold); margin-bottom: 16px;">⌕</div>
+    <label class="field-label" style="display: block; font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; margin-bottom: 24px;">
+      Tasvirni yuklash
+      <input type="file" name="cover_image" accept="image/*" required style="display: block; margin: 16px auto 0; font-family: inherit;" />
+    </label>
+    <button class="btn primary" type="submit" style="padding: 12px 36px;">Tahlil Qilish</button>
+  </form>
+
+  {% if query %}
+    <p class="muted small" style="margin-top:16px; text-align: center; border-bottom: 1px dotted var(--rule); padding-bottom: 16px;">Ajratilgan matn: <em>{{ query|truncatechars:120 }}</em></p>
+  {% endif %}
+
+  {% if results %}
+    <div class="scan-results" style="margin-top: 48px;">
+      <h2 class="section-title"><span>Topilgan Asarlar</span></h2>
+      <div class="book-grid">
+        {% for score, book in results %}
+          {% include "books/_card.html" with book=book %}
+        {% endfor %}
+      </div>
+    </div>
+  {% elif request.method == "POST" %}
+    <div class="lib-empty">
+      <span class="lib-empty__glyph">❦</span>
+      <p>Natija topilmadi.</p>
+      <small>Iltimos, tasvir yorqinroq yoki matn aniqroq ko'rinadigan rasmni yuklab ko'ring.</small>
+    </div>
+  {% endif %}
+</section>
+
+{% endblock %}

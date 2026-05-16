@@ -1,0 +1,76 @@
+{% load static humanize %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}OmniBook — Kitoblar olami{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/vintage.css' %}" />
+  <script src="https://unpkg.com/htmx.org@1.9.12" defer></script>
+</head>
+<body>
+  <header class="omni-header">
+    <div class="omni-header__top">
+      <div class="container omni-header__top-inner">
+        <div class="omni-header__meta">Toshkent, {% now "Y" %}</div>
+        <a class="brand" href="/">
+          <span class="brand-ornament">❦</span>
+          <span class="brand-name">OmniBook</span>
+          <span class="brand-ornament">❧</span>
+        </a>
+        <div class="omni-header__actions">
+          {% if user.is_authenticated %}
+            <a href="{% url 'accounts:profile' %}" class="who">☙ {{ user.username }}</a>
+            <form action="{% url 'accounts:logout' %}" method="post" class="inline-form">{% csrf_token %}<button class="link-btn meta-link">Chiqish</button></form>
+          {% else %}
+            <a href="{% url 'accounts:login' %}" class="meta-link">Kirish</a>
+            <span class="meta-sep">|</span>
+            <a href="{% url 'accounts:signup' %}" class="meta-link">Ro'yxatdan o'tish</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    
+    <div class="omni-header__bottom">
+      <div class="container">
+        <nav class="omni-nav">
+          <a href="{% url 'books:list' %}">Kutubxona</a>
+          <span class="nav-sep">·</span>
+          <a href="{% url 'reviews:feed' %}">Sharhlar</a>
+          <span class="nav-sep">·</span>
+          <a href="{% url 'ai_curator:home' %}">AI Kurator</a>
+          {% if user.is_authenticated %}
+            <span class="nav-sep">·</span>
+            <a href="{% url 'books:wishlist' %}">Istaklar</a>
+            <span class="nav-sep">·</span>
+            <a href="{% url 'orders:cart' %}">Savat{% if cart_count %} ({{ cart_count }}){% endif %}</a>
+            <span class="nav-sep">·</span>
+            <a href="{% url 'orders_history:list' %}">Buyurtmalar</a>
+          {% endif %}
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  {% if messages %}
+    <div class="container flash">
+      {% for m in messages %}<p class="flash-{{ m.tags }}">{{ m }}</p>{% endfor %}
+    </div>
+  {% endif %}
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="omni-footer">
+    <div class="container">
+      <p class="ornament">❦ ❧ ❦</p>
+      <p>OmniBook · Universitet loyihasi · {% now "Y" %}</p>
+      <p class="muted">«Qalbga oziq beradigan kitob — ikkinchi qalbdir.»</p>
+    </div>
+  </footer>
+</body>
+</html>

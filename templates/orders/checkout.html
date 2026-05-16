@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Rasmiylashtirish — OmniBook{% endblock %}
+{% block content %}
+
+<section class="lib-header">
+  <div class="lib-header__inner">
+    <div class="lib-header__ornament" aria-hidden="true">✉</div>
+    <h1 class="display">Pochta Manzili</h1>
+    <p class="lede" style="margin: 0 auto; font-style: italic;">
+      «Buyurtmangizni yetkazib berishimiz uchun quyidagi ma'lumotnomani to'ldiring.»
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="checkout-grid">
+    <form method="post" class="checkout-form">
+      {% csrf_token %}
+      <label>Toʻliq ism *<input name="full_name" required value="{{ request.user.get_full_name|default:request.user.username }}"/></label>
+      <label>Telefon raqami *<input name="phone" required placeholder="+998 90 123-45-67"/></label>
+      <label>Manzil *<textarea name="address" rows="3" required placeholder="Toshkent, Yashnobod tumani, ..."></textarea></label>
+      <label>Izoh (ixtiyoriy)<textarea name="note" rows="2" placeholder="Yetkazib beruvchiga eslatma..."></textarea></label>
+      <button class="btn primary" type="submit">Buyurtmani tasdiqlash — {{ cart.total|intcomma }} soʻm</button>
+      <p class="muted small">Bu universitet loyihasi: toʻlov simulyatsiya qilinadi, real pul olinmaydi.</p>
+    </form>
+
+    <aside class="checkout-summary">
+      <h3 class="section-title"><span>Buyurtma</span></h3>
+      <ul class="checkout-list">
+        {% for it in items %}
+        <li>
+          <span>{{ it.quantity }}× {{ it.book.title }}</span>
+          <strong>{{ it.subtotal|intcomma }} soʻm</strong>
+        </li>
+        {% endfor %}
+      </ul>
+      <p class="checkout-total">Jami: <strong>{{ cart.total|intcomma }} soʻm</strong></p>
+    </aside>
+  </div>
+</section>
+
+{% endblock %}

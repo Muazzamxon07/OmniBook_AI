@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth-card">
+  <h1 class="display">Kirish</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn primary" type="submit">Kirish</button>
+  </form>
+  <p class="muted">Hisobingiz yoʻqmi? <a href="{% url 'accounts:signup' %}">Roʻyxatdan oʻting</a>.</p>
+</section>
+{% endblock %}

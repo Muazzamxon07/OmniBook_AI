@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ book.title }} — OmniBook{% endblock %}
+
+{% block content %}
+
+{# ── HERO BAND ────────────────────────────────────────── #}
+<div class="bd-hero">
+  <div class="container bd-hero-inner">
+
+    {# Floating cover #}
+    <div class="bd-cover-wrap">
+      {% if book.cover %}
+        <img class="bd-cover-img" src="{{ book.cover.url }}" alt="{{ book.title }}" />
+      {% else %}
+        <div class="bd-cover-img bd-cover-fallback">
+          <span class="cover-glyph">❝</span>
+          <span class="cover-title-text">{{ book.title }}</span>
+        </div>
+      {% endif %}
+    </div>
+
+    {# Hero meta #}
+    <div class="bd-hero-meta">
+      <p class="bd-kicker">
+        {% for g in book.genres.all %}{{ g.name }}{% if not forloop.last %} &nbsp;·&nbsp; {% endif %}{% endfor %}
+        {% if book.publication_year %}&nbsp;·&nbsp; {{ book.publication_year }}{% endif %}
+        &nbsp;·&nbsp; {{ book.language }}
+      </p>
+      <h1 class="bd-title">{{ book.title }}</h1>
+      {% if book.subtitle %}
+        <p class="bd-subtitle">{{ book.subtitle }}</p>
+      {% endif %}
+      <p class="bd-author">
+        — {% for a in book.authors.all %}{{ a.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+      </p>
+      <div class="bd-rating-row">
+        {% if book.average_rating %}
+          <span class="bd-stars">
+            {% with r=book.average_rating|floatformat:0 %}
+              {% for i in "12345" %}{% if forloop.counter <= r|add:"0" %}★{% else %}☆{% endif %}{% endfor %}
+            {% endwith %}
+          </span>
+          <span class="bd-rating-num">{{ book.average_rating|floatformat:1 }} / 5</span>
+          <span class="bd-rating-count">· {{ book.review_count }} ta sharh</span>
+        {% else %}
+          <span class="bd-rating-count">Hali baholanmagan</span>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{# ── BODY ─────────────────────────────────────────────── #}
+<div class="container bd-body">
+
+  {# Left: purchase sidebar #}
+  <aside class="bd-sidebar">
+    <div class="bd-buy-card">
+      <p class="bd-price">
+        {% if book.price %}{{ book.price|intcomma }} soʻm{% else %}Narx koʻrsatilmagan{% endif %}
+      </p>
+      {% if suggested_price %}
+        <p class="bd-price-ai">🤖 AI tavsiya: {{ suggested_price|floatformat:0 }} soʻm</p>
+      {% endif %}
+      <p class="bd-stock {% if book.in_stock %}ok{% else %}out{% endif %}">
+        {% if book.in_stock %}✔ Omborda ({{ book.stock }} dona){% else %}✘ Tugagan{% endif %}
+      </p>
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'orders:add' book.slug %}">
+          {% csrf_token %}
+          <div class="bd-qty-row">
+            <input type="number" name="quantity" value="1" min="1"
+                   max="{{ book.stock|default:1 }}"
+                   {% if not book.in_stock %}disabled{% endif %} />
+            <button class="btn primary block" type="submit"
+                    {% if not book.in_stock %}disabled{% endif %}>
+              Savatga qoʻshish
+            </button>
+          </div>
+        </form>
+        <form method="post" action="{% url 'books:wishlist_toggle' book.slug %}" style="margin-top:8px;">
+          {% csrf_token %}
+          {% if is_wishlisted %}
+            <button class="btn block" type="submit" style="color:var(--wine);border-color:var(--wine);">
+              ♥ Istaklardan olib tashlash
+            </button>
+          {% else %}
+            <button class="btn ghost block" type="submit">♡ Istaklar ro'yxatiga</button>
+          {% endif %}
+        </form>
+      {% else %}
+        <a class="btn block" href="{% url 'accounts:login' %}">Kirish &rarr; Sotib olish</a>
+      {% endif %}
+
+      <dl class="bd-meta-list">
+        <dt>Jild Xolati</dt><dd>{{ book.get_condition_display }}</dd>
+        {% if book.isbn %}<dt>Nashr Raqami</dt><dd>{{ book.isbn }}</dd>{% endif %}
+        {% if book.pages %}<dt>Sahifalar</dt><dd>{{ book.pages }} varaq</dd>{% endif %}
+        {% if book.publisher %}<dt>Nashriyot Arxivi</dt><dd>{{ book.publisher.name }}</dd>{% endif %}
+      </dl>
+    </div>
+  </aside>
+
+  {# Right: description + reviews #}
+  <main class="bd-main">
+
+    {% if book.description %}
+    <section class="bd-desc">
+      <h2 class="bd-section-label" style="text-align: center; font-size: 16px;">☙ Asar Haqida ❧</h2>
+      <p class="prose">{{ book.description|linebreaksbr }}</p>
+    </section>
+    {% endif %}
+
+    {# AI panel — horizontal strip #}
+    {% if review_total %}
+    <section class="bd-ai-strip">
+      <div class="bd-ai-header">
+        <span class="bd-ai-icon">✦</span>
+        <span>AI tahlili</span>
+        <span class="bd-ai-sub">{{ review_total }} ta sharh asosida</span>
+      </div>
+      <div class="bd-ai-body">
+        <div class="bd-senti-col">
+          <p class="bd-senti-label">Kayfiyat</p>
+          <div class="senti-bar">
+            <span class="seg pos" style="flex:{{ sentiment_counts.positive }}" title="Ijobiy: {{ sentiment_pct.positive }}%"></span>
+            <span class="seg neu" style="flex:{{ sentiment_counts.neutral }}"  title="Bitaraf: {{ sentiment_pct.neutral }}%"></span>
+            <span class="seg neg" style="flex:{{ sentiment_counts.negative }}" title="Salbiy: {{ sentiment_pct.negative }}%"></span>
+          </div>
+          <p class="senti-legend">
+            <span class="dot pos"></span>{{ sentiment_pct.positive }}%
+            <span class="dot neu"></span>{{ sentiment_pct.neutral }}%
+            <span class="dot neg"></span>{{ sentiment_pct.negative }}%
+          </p>
+        </div>
+        {% if top_tags %}
+        <div class="bd-tags-col">
+          <p class="bd-senti-label">Asosiy mavzular</p>
+          <p class="tag-row">
+            {% for name, n in top_tags %}
+              <span class="tag">#{{ name }} <em>{{ n }}</em></span>
+            {% endfor %}
+          </p>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+    {% endif %}
+
+    {# Review form #}
+    <section class="bd-reviews">
+      <h2 class="bd-section-label" style="text-align: center; font-size: 16px;">☙ Kitobxonlar Maktublari ❧</h2>
+
+      {% if user.is_authenticated %}
+      <details class="bd-review-toggle">
+        <summary>✏ Sharh yozish</summary>
+        <form class="review-form" action="{% url 'reviews:create' book.slug %}" method="post" style="margin-top:14px;">
+          {% csrf_token %}
+          <label>Bahoyingiz
+            <select name="rating" required>
+              <option value="5">5 ★</option>
+              <option value="4.5">4.5 ★</option>
+              <option value="4">4 ★</option>
+              <option value="3.5">3.5 ★</option>
+              <option value="3">3 ★</option>
+              <option value="2.5">2.5 ★</option>
+              <option value="2">2 ★</option>
+              <option value="1.5">1.5 ★</option>
+              <option value="1">1 ★</option>
+              <option value="0.5">0.5 ★</option>
+            </select>
+          </label>
+          <textarea name="text" rows="4" placeholder="Hissiyot, mavzu, taassurot…"></textarea>
+          <label class="cb"><input type="checkbox" name="spoiler" /> Spoiler bor</label>
+          <button class="btn primary" type="submit">Yuborish</button>
+        </form>
+      </details>
+      {% else %}
+        <p class="muted">Sharh yozish uchun <a href="{% url 'accounts:login' %}">tizimga kiring</a>.</p>
+      {% endif %}
+
+      <ul class="bd-review-grid">
+        {% for r in reviews %}
+        <li class="bd-review-card senti-{{ r.sentiment|default:'neutral' }}">
+          <div class="bd-rc-top">
+            <span class="bd-rc-avatar">{{ r.user.username|slice:":1"|upper }}</span>
+            <div>
+              <strong class="bd-rc-user">{{ r.user.username }}</strong>
+              <span class="bd-rc-time muted small">{{ r.created_at|naturaltime }}</span>
+            </div>
+            <span class="bd-rc-stars">★ {{ r.rating }}</span>
+            {% if r.sentiment %}
+              <span class="senti-badge senti-{{ r.sentiment }}">{{ r.get_sentiment_display }}</span>
+            {% endif %}
+          </div>
+          {% if r.contains_spoiler %}
+            <p class="spoiler-note">⚠ Spoiler mavjud</p>
+          {% endif %}
+          {% if r.text %}
+            <p class="bd-rc-text">{{ r.text|linebreaksbr }}</p>
+          {% endif %}
+          {% if r.tags.exists %}
+            <p class="tag-row">{% for t in r.tags.all %}<span class="tag">#{{ t.name }}</span>{% endfor %}</p>
+          {% endif %}
+          {% if r.philosophical_insight %}
+            <blockquote class="phi-insight">🦉 {{ r.philosophical_insight }}</blockquote>
+          {% endif %}
+        </li>
+        {% empty %}
+          <li class="bd-review-empty">Hali sharh yoʻq — birinchi boʻling.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+  </main>
+</div>
+
+{# ── SIMILAR BOOKS ────────────────────────────────────── #}
+{% if similar %}
+<div class="bd-similar">
+  <div class="container">
+    <h2 class="section-title"><span>Muqobil Tavsiyalar</span></h2>
+    <div class="book-grid">
+      {% for b in similar %}{% include "books/_card.html" with book=b %}{% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

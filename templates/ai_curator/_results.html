@@ -1,0 +1,29 @@
+{% load humanize %}
+{% if error %}
+  <p class="flash-error" style="padding:12px;border-left:4px solid var(--wine);background:#faecec;">{{ error }}</p>
+{% endif %}
+{% if query %}
+  <p class="muted">Soʻrov: «<em>{{ query }}</em>» — yuqoridagi natijalar moslik darajasi boʻyicha tartiblangan.</p>
+{% endif %}
+{% if results %}
+<div class="book-grid">
+  {% for score, book in results %}
+    <a class="book-card" href="{{ book.get_absolute_url }}">
+      <div class="cover">
+        {% if book.cover %}
+          <img src="{{ book.cover.url }}" alt="{{ book.title }}" />
+        {% else %}
+          <div class="cover-fallback"><span class="cover-glyph">❝</span><span class="cover-title">{{ book.title|truncatechars:30 }}</span></div>
+        {% endif %}
+      </div>
+      <div class="meta">
+        <h3 class="title">{{ book.title }}</h3>
+        <p class="byline">{% for a in book.authors.all %}{{ a.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+        <p class="muted small">moslik: <strong>{{ score|floatformat:2 }}</strong></p>
+      </div>
+    </a>
+  {% endfor %}
+</div>
+{% elif query and not error %}
+  <p class="empty">Hozircha mos topilmadi. Boshqa istakni urinib koʻring.</p>
+{% endif %}

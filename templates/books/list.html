@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Kutubxona — OmniBook{% endblock %}
+{% block content %}
+
+<section class="lib-header">
+  <div class="lib-header__inner">
+    <div class="lib-header__ornament" aria-hidden="true">❦</div>
+    <h1 class="display">OmniBook Katalogi</h1>
+    <p class="lede" style="margin: 0 auto 24px; font-style: italic;">«Dunyodagi eng sara kitoblar va nodir nashrlar to'plami»</p>
+    
+    <form method="get" class="lib-search">
+      <div class="lib-search__input-wrapper">
+        <span class="lib-search__icon">⌕</span>
+        <input type="text" name="q" placeholder="Asar nomi, muallif yoki mavzu bo'yicha qidiruv…" value="{{ q }}" />
+      </div>
+      <button class="btn primary" type="submit">Izlash</button>
+    </form>
+  </div>
+</section>
+
+<section class="lib-filters">
+  <div class="genre-row">
+    <a class="genre-pill {% if not active_genre %}active{% endif %}" href="{% url 'books:list' %}">Barcha Asarlar</a>
+    {% for g in genres %}
+      <a class="genre-pill {% if active_genre == g.slug %}active{% endif %}" href="?genre={{ g.slug }}{% if q %}&q={{ q }}{% endif %}">{{ g.name }}</a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section" style="margin-top: 24px;">
+  {% if books %}
+    <div class="book-grid">
+      {% for book in books %}{% include "books/_card.html" with book=book %}{% endfor %}
+    </div>
+  {% else %}
+    <div class="lib-empty">
+      <span class="lib-empty__glyph">❦</span>
+      <p>Kutubxonamizdan bunday asar topilmadi.</p>
+      <small>Boshqa so'z bilan izlab ko'ring yoki barcha asarlar ro'yxatiga qayting.</small>
+    </div>
+  {% endif %}
+</section>
+
+{% endblock %}

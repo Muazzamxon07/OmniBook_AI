@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+.env
+db.sqlite3
+db.sqlite3-journal
+media/
+staticfiles/
+.DS_Store
+*.log
+.idea/
+.vscode/
+bootstrap.py
+bootstrap2.py
+bootstrap3.py

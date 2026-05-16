@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Ro'yxatdan o'tish — OmniBook{% endblock %}
+{% block content %}
+
+<section class="auth-card">
+  <p class="kicker" style="text-align:center;">✴ OMNIBOOK ✴</p>
+  <h1 class="display" style="font-size:2rem;margin-bottom:6px;">Hisob yaratish</h1>
+  <p class="muted small" style="text-align:center;margin-bottom:24px;">
+    Kitoblar olamiga xush kelibsiz
+  </p>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    <div class="auth-field">
+      <label for="id_username">Foydalanuvchi nomi</label>
+      <input
+        type="text" name="username" id="id_username"
+        placeholder="masalan: kitobxon99"
+        value="{{ form.username.value|default:'' }}"
+        autofocus maxlength="150"
+        class="{% if form.username.errors %}input-error{% endif %}"
+      />
+      {% if form.username.errors %}
+        <p class="field-error">{{ form.username.errors.0 }}</p>
+      {% endif %}
+    </div>
+
+    <div class="auth-field">
+      <label for="id_password">
+        Parol <span class="auth-hint">— kamida 4 ta belgi yetarli</span>
+      </label>
+      <input
+        type="password" name="password" id="id_password"
+        placeholder="oddiy parol yetarli"
+        class="{% if form.password.errors %}input-error{% endif %}"
+      />
+      {% if form.password.errors %}
+        <p class="field-error">{{ form.password.errors.0 }}</p>
+      {% endif %}
+    </div>
+
+    <div class="auth-field">
+      <label for="id_password2">Parolni tasdiqlang</label>
+      <input
+        type="password" name="password2" id="id_password2"
+        placeholder="yuqoridagi parolni yana kiriting"
+        class="{% if form.password2.errors %}input-error{% endif %}"
+      />
+      {% if form.password2.errors %}
+        <p class="field-error">{{ form.password2.errors.0 }}</p>
+      {% endif %}
+    </div>
+
+    {% if form.non_field_errors %}
+      <p class="field-error" style="margin-bottom:12px;">{{ form.non_field_errors.0 }}</p>
+    {% endif %}
+
+    <button class="btn primary block" type="submit" style="margin-top:8px;">
+      Hisob ochish →
+    </button>
+  </form>
+
+  <p class="muted small" style="text-align:center;margin-top:18px;">
+    Hisobingiz bormi? <a href="{% url 'accounts:login' %}">Tizimga kirish</a>
+  </p>
+</section>
+
+{% endblock %}

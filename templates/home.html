@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}OmniBook — Kitoblar olami{% endblock %}
+{% block content %}
+
+<section class="lp-hero">
+  <div class="lp-hero__bg-quote" aria-hidden="true">❝</div>
+
+  <div class="lp-hero__grid">
+    <div class="lp-hero__text">
+      <p class="kicker">✴ OMNIBOOK AI ✴</p>
+      <h1 class="display">Kitoblar olamiga<br><em>noyob darvoza</em>.</h1>
+      <p class="lede">
+        Sotib oling, sharh yozing, ro'yxat yarating.
+        Sun'iy idrok sizni yangi muqovaga olib boradi&nbsp;—
+        huddi 19-asr kutubxonachisi singari.
+      </p>
+      <div class="hero-cta">
+        <a class="btn primary btn--lg" href="{% url 'books:list' %}">Kutubxonaga kirish</a>
+        <a class="btn ghost btn--lg" href="{% url 'ai_curator:home' %}">AI Kuratorga so'rash</a>
+      </div>
+
+      <div class="lp-stats">
+        <div class="lp-stats__item">
+          <span class="lp-stats__num">{{ stats.books|intcomma }}</span>
+          <span class="lp-stats__label">Kitob</span>
+        </div>
+        <div class="lp-stats__sep"></div>
+        <div class="lp-stats__item">
+          <span class="lp-stats__num">{{ stats.reviews|intcomma }}</span>
+          <span class="lp-stats__label">Sharh</span>
+        </div>
+        <div class="lp-stats__sep"></div>
+        <div class="lp-stats__item">
+          <span class="lp-stats__num">{{ stats.genres|intcomma }}</span>
+          <span class="lp-stats__label">Janr</span>
+        </div>
+        <div class="lp-stats__sep"></div>
+        <div class="lp-stats__item">
+          <span class="lp-stats__num">{{ stats.users|intcomma }}</span>
+          <span class="lp-stats__label">Kitobxon</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="lp-hero__panel">
+      <div class="lp-plate">
+        <div class="lp-plate__inner">
+          <div class="lp-plate__corner lp-plate__corner--tl"></div>
+          <div class="lp-plate__corner lp-plate__corner--tr"></div>
+          <div class="lp-plate__corner lp-plate__corner--bl"></div>
+          <div class="lp-plate__corner lp-plate__corner--br"></div>
+
+          <p class="lp-plate__kicker">Kunning tavsiyasi</p>
+          <blockquote class="lp-plate__quote">
+            «Kitob&nbsp;— vaqt ichida sayohat,
+            bilim ichida qanoat.»
+          </blockquote>
+          <div class="lp-plate__rule">❦</div>
+          <p class="lp-plate__author">OmniBook AI · shaxsiy kurator</p>
+        </div>
+      </div>
+
+      <div class="lp-traits">
+        <div class="lp-trait">
+          <span class="lp-trait__glyph">§</span>
+          <div>
+            <strong>Semantik qidiruv</strong>
+            <small>Ma'no bo'yicha topish</small>
+          </div>
+        </div>
+        <div class="lp-trait">
+          <span class="lp-trait__glyph">¶</span>
+          <div>
+            <strong>AI tahlil</strong>
+            <small>Sentiment va sharh</small>
+          </div>
+        </div>
+        <div class="lp-trait">
+          <span class="lp-trait__glyph">◉</span>
+          <div>
+            <strong>Muqova skaner</strong>
+            <small>Rasmdan topish</small>
+          </div>
+        </div>
+        <div class="lp-trait">
+          <span class="lp-trait__glyph">❦</span>
+          <div>
+            <strong>Istaklar</strong>
+            <small>Ro'yxat tuzish</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if genres %}
+<section class="section" style="padding-top:36px; padding-bottom:8px;">
+  <h2 class="section-title"><span>Janrlar bo'yicha</span></h2>
+  <div class="genre-row">
+    {% for g in genres %}
+      <a class="genre-pill" href="{% url 'books:list' %}?genre={{ g.slug }}">{{ g.name }} <small>({{ g.n }})</small></a>
+    {% endfor %}
+    <a class="genre-pill genre-pill--cta" href="{% url 'books:list' %}">Barcha kitoblar →</a>
+  </div>
+</section>
+{% endif %}
+
+{% if featured %}
+<section class="section">
+  <h2 class="section-title"><span>❦ Tanlangan kitoblar</span></h2>
+  <div class="book-grid">
+    {% for book in featured %}{% include "books/_card.html" with book=book %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if recent %}
+<section class="section">
+  <h2 class="section-title"><span>Yangi qo'shilganlar</span></h2>
+  <div class="book-grid">
+    {% for book in recent %}{% include "books/_card.html" with book=book %}{% endfor %}
+  </div>
+  <div style="text-align:center; margin-top:28px;">
+    <a class="btn ghost" href="{% url 'books:list' %}">Barcha kitoblarni ko'rish →</a>
+  </div>
+</section>
+{% endif %}
+
+{% if user.is_authenticated %}
+<section class="lp-recs-section">
+  <h2 class="section-title"><span>Sizga maxsus tavsiyalar</span></h2>
+  <div hx-get="{% url 'ai_curator:collab' %}" hx-trigger="load" hx-swap="outerHTML">
+    <p class="muted small" style="text-align:center; padding:16px;">Tavsiyalar yuklanmoqda…</p>
+  </div>
+</section>
+{% else %}
+<section class="section">
+  <div class="lp-cta-box">
+    <div class="lp-cta-box__ornament">❧</div>
+    <h3 class="lp-cta-box__title">AI tavsiyalar uchun kiring</h3>
+    <p class="lp-cta-box__desc">Shaxsiy kutubxona, istaklar ro'yxati va AI kurator&nbsp;— barchasi bepul.</p>
+    <div class="lp-cta-box__actions">
+      <a class="btn primary" href="{% url 'accounts:signup' %}">Ro'yxatdan o'tish</a>
+      <a class="btn ghost" href="{% url 'accounts:login' %}">Kirish</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="lp-pillars">
+  <div class="lp-pillars__ornament" aria-hidden="true">❦</div>
+  <h2 class="section-title"><span>Nima uchun OmniBook?</span></h2>
+  <div class="lp-pillars__grid">
+    <div class="lp-pillar">
+      <span class="lp-pillar__glyph">⁂</span>
+      <h3>AI Kurator</h3>
+      <p>Sevimli kitoblaringizga qarab, yangi kitoblar tavsiya qiladi. Sentiment tahlili va kollaborativ filtr.</p>
+    </div>
+    <div class="lp-pillar">
+      <span class="lp-pillar__glyph">◉</span>
+      <h3>Muqova Skaneri</h3>
+      <p>Kitob muqovasini rasmga olib yuklang&nbsp;— AI bazadan topib beradi. OCR + semantik qidiruv.</p>
+    </div>
+    <div class="lp-pillar">
+      <span class="lp-pillar__glyph">✣</span>
+      <h3>Qulay Xarid</h3>
+      <p>Savat, manzillar, buyurtma tarixi&nbsp;— barcha klassik do'kon imkoniyatlari vintage uslubda.</p>
+    </div>
+  </div>
+</section>
+
+<section class="lp-scanner-cta">
+  <div class="lp-scanner-cta__inner">
+    <div class="lp-scanner-cta__left">
+      <span class="lp-scanner-cta__glyph">◉</span>
+      <div>
+        <h3 class="lp-scanner-cta__title">Muqova Skaneri</h3>
+        <p class="lp-scanner-cta__desc">Kitob muqovasini rasmga olib, bazadan toping — bir soniyada.</p>
+      </div>
+    </div>
+    <a class="btn primary" href="{% url 'books:scan' %}">Rasmni yuklash →</a>
+  </div>
+</section>
+
+{% endblock %}

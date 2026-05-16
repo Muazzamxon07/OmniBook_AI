@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Istaklar ro'yxatim — OmniBook{% endblock %}
+
+{% block content %}
+
+<section class="lib-header">
+  <div class="lib-header__inner">
+    <div class="lib-header__ornament" aria-hidden="true">❦</div>
+    <h1 class="display">Sevimlilar</h1>
+    <p class="lede" style="margin: 0 auto; font-style: italic;">
+      «Xotirangizda muhrlangan va istaklar ro'yxatiga olingan asarlar»
+    </p>
+    {% if items %}
+      <p class="muted small" style="margin-top: 16px;">{{ items|length }} ta jild mavjud</p>
+    {% endif %}
+  </div>
+</section>
+
+{% if items %}
+  <section class="section">
+    <div class="book-grid">
+      {% for item in items %}
+        {% include "books/_card.html" with book=item.book show_wishlist=True %}
+      {% endfor %}
+    </div>
+  </section>
+{% else %}
+  <div class="lib-empty">
+    <span class="lib-empty__glyph">♡</span>
+    <p>Ro'yxat bo'sh</p>
+    <small>Kutubxona sahifasida asarlarni sevimlilarga qo'shing.</small>
+    <br><br>
+    <a class="btn primary" href="{% url 'books:list' %}">Kutubxonaga o'tish</a>
+  </div>
+{% endif %}
+
+{% endblock %}

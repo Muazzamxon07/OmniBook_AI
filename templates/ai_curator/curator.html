@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="lib-header">
+  <div class="lib-header__inner">
+    <div class="lib-header__ornament" aria-hidden="true">◉</div>
+    <h1 class="display">Sun'iy Idrok: Shaxsiy Kurator</h1>
+    <p class="lede" style="margin: 0 auto; font-style: italic;">
+      «Kayfiyatingizni yoki istagingizni aytsangiz, semantik algoritm siz uchun eng munosib asarni topadi.»
+    </p>
+  </div>
+</section>
+
+<section class="section" style="margin-top: 24px;">
+  <form class="curator-form" style="padding: 32px; border: 2px solid var(--gold); border-radius: 4px; background: linear-gradient(135deg, rgba(244,236,216,.9), rgba(234,217,182,.5));" hx-post="{% url 'ai_curator:search' %}" hx-target="#curator-results" hx-swap="innerHTML" hx-indicator="#curator-spinner">
+    {% csrf_token %}
+    <div style="margin-bottom: 16px; text-align: center; color: var(--wine); font-size: 24px;">❧</div>
+    <textarea name="q" rows="4" style="width: 100%; border: 1px dashed var(--rule); padding: 16px; font-size: 18px;" placeholder="Masalan: G'amgin ohangda yozilgan, ammo oxirida katta yorug'lik hissini beruvchi falsafiy roman..."></textarea>
+    
+    <div class="curator-actions" style="margin-top: 18px; justify-content: center;">
+      <button class="btn primary" type="submit" style="padding: 14px 40px; font-size: 18px; letter-spacing: .05em;">Izlash</button>
+      <span id="curator-spinner" class="spinner muted" style="margin-left: 14px;"><em>… arxivlar titkilinmoqda</em></span>
+    </div>
+    <p class="muted small" style="text-align: center; margin-top: 16px; border-top: 1px dotted var(--rule); padding-top: 16px;">
+      {% if indexed %}Bazadagi o'qilgan jildlar: <strong>{{ indexed }}</strong>{% else %}
+      Arxiv uxlab yotibdi. <code>python manage.py embed_books</code> ishlating.{% endif %}
+    </p>
+  </form>
+  <div id="curator-results" class="curator-results" style="max-width: 900px; margin: 40px auto 0;"></div>
+</section>
+
+<section class="section examples" style="border-top: 1px solid var(--rule); padding-top: 32px;">
+  <p class="ornament" style="color: var(--wine);">❦ Ko'p so'raladigan mulohazalar ❦</p>
+  <ul style="font-size: 17px;">
+    <li>«Insonning o'zini anglash yo'lidagi ichki kurashi haqida memuar»</li>
+    <li>«Tarix va jamiyatshunoslikni o'zaro bog'lovchi noyob tadqiqot»</li>
+    <li>«Jamiyatdan uzilgan odam psixologiyasi tasvirlangan asar»</li>
+  </ul>
+</section>
+{% endblock %}

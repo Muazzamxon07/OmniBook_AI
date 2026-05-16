@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% load static humanize %}
+{% block title %}Profilim — OmniBook{% endblock %}
+
+{% block content %}
+
+{# ── PROFILE HERO ──────────────────────────────────────── #}
+<div class="bd-hero" style="padding:40px 0 60px;">
+  <div class="container bd-hero-inner" style="grid-template-columns:160px 1fr; gap:40px;">
+
+    {# Avatar #}
+    <div class="bd-cover-wrap" style="margin-bottom:-32px;">
+      {% if profile.avatar %}
+        <img src="{{ profile.avatar.url }}" alt="{{ request.user.username }}"
+             style="width:160px;height:160px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.15);box-shadow:0 16px 40px rgba(0,0,0,.5);">
+      {% else %}
+        <div style="width:160px;height:160px;border-radius:50%;background:linear-gradient(135deg,#3d1515,#5a2020);display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.15);box-shadow:0 16px 40px rgba(0,0,0,.5);">
+          <span style="font-family:'Playfair Display',serif;font-size:64px;color:var(--gold);font-weight:900;line-height:1;">
+            {{ request.user.username|slice:":1"|upper }}
+          </span>
+        </div>
+      {% endif %}
+    </div>
+
+    {# Meta #}
+    <div class="bd-hero-meta">
+      <p class="bd-kicker">✦ SHAXSIY XONA ✦</p>
+      <h1 class="bd-title">{{ request.user.username }}</h1>
+      <p class="bd-author" style="font-style:normal;">
+        A'zo bo'lingan sana: {{ request.user.date_joined|date:"d F Y" }}
+        &nbsp;·&nbsp; {{ reviews|length }} ta maktub
+        &nbsp;·&nbsp; {{ orders|length }} ta buyurtma
+      </p>
+      <div style="display:flex;gap:12px;margin-top:18px;flex-wrap:wrap;">
+        <a class="btn ghost" href="{% url 'books:list' %}" style="color:var(--paper);border-color:rgba(255,255,255,.3);">Arxiv Katalogi</a>
+        <a class="btn ghost" href="{% url 'orders_history:list' %}" style="color:var(--paper);border-color:rgba(255,255,255,.3);">Buyurtmalar Jurnali</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{# ── BODY ──────────────────────────────────────────────── #}
+<div class="container bd-body" style="margin-top:52px;">
+
+  {# ═══ SIDEBAR ═══ #}
+  <aside class="bd-sidebar">
+
+    {# Profil tahrirlash #}
+    <div class="bd-buy-card" style="margin-bottom:24px;">
+      <p class="bd-section-label" style="text-align: center;">Shaxsiy Ma'lumotnoma</p>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="edit_profile">
+        <div style="display:grid;gap:14px;">
+          <label style="display:grid;gap:6px;font-size:12px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.07em;">
+            Surat
+            <input type="file" name="avatar" accept="image/*" style="font:inherit;font-size:13px;padding:4px 0;color:var(--ink);">
+          </label>
+          <label style="display:grid;gap:6px;font-size:12px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.07em;">
+            Qisqacha ta'rif
+            <textarea name="bio" rows="4" style="font:inherit;padding:10px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);resize:vertical;">{{ profile.bio }}</textarea>
+          </label>
+          <button class="btn primary block" type="submit">Saqlash</button>
+        </div>
+      </form>
+    </div>
+
+    {# Manzillar #}
+    <div class="bd-buy-card">
+      <p class="bd-section-label" style="text-align: center;">Pochta Manzili</p>
+
+      {% if addresses %}
+        {% for addr in addresses %}
+        <div style="border:1px solid var(--rule);padding:12px;margin-bottom:10px;background:rgba(255,255,255,.3);{% if addr.is_default %}border-color:var(--gold);{% endif %}">
+          {% if addr.is_default %}<span style="font-size:11px;color:var(--gold);font-weight:600;text-transform:uppercase;letter-spacing:.06em;">✦ Asosiy</span><br>{% endif %}
+          <strong style="font-size:14px;">{{ addr.full_name }}</strong><br>
+          <span class="muted small">{{ addr.phone }}</span><br>
+          <span class="muted small">{{ addr.city }}{% if addr.region %}, {{ addr.region }}{% endif %}</span><br>
+          <span class="muted small">{{ addr.street_address }}</span>
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+            {% if not addr.is_default %}
+            <form method="post" style="display:inline;">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="set_default">
+              <input type="hidden" name="address_id" value="{{ addr.pk }}">
+              <button class="btn" style="padding:3px 10px;font-size:12px;" type="submit">Asosiy</button>
+            </form>
+            {% endif %}
+            <form method="post" style="display:inline;">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="delete_address">
+              <input type="hidden" name="address_id" value="{{ addr.pk }}">
+              <button class="btn" style="padding:3px 10px;font-size:12px;color:var(--wine);border-color:var(--wine);" type="submit">O'chirish</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="muted small" style="font-style:italic;text-align:center;padding:12px 0;">Hali manzil qo'shilmagan</p>
+      {% endif %}
+
+      {# Yangi manzil qo'shish #}
+      <details style="margin-top:12px;border:1px solid var(--rule);">
+        <summary style="padding:10px 12px;cursor:pointer;font-style:italic;color:var(--wine);list-style:none;">
+          + Yangi manzil qo'shish
+        </summary>
+        <form method="post" style="padding:14px;display:grid;gap:10px;">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_address">
+          <input type="text" name="full_name" placeholder="To'liq ism *" required
+                 style="font:inherit;padding:8px 10px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);">
+          <input type="text" name="phone" placeholder="Telefon *" required
+                 style="font:inherit;padding:8px 10px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);">
+          <input type="text" name="city" placeholder="Shahar"
+                 style="font:inherit;padding:8px 10px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);">
+          <input type="text" name="region" placeholder="Viloyat"
+                 style="font:inherit;padding:8px 10px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);">
+          <textarea name="street_address" placeholder="Ko'cha, uy *" rows="2" required
+                    style="font:inherit;padding:8px 10px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);resize:vertical;"></textarea>
+          <button class="btn primary" type="submit">Saqlash</button>
+        </form>
+      </details>
+
+    </div>
+  </aside>
+
+  {# ═══ ASOSIY KONTENT ═══ #}
+  <main class="bd-main">
+
+    {# So'nggi sharhlar #}
+    <section style="margin-bottom:40px;">
+      <h2 class="bd-section-label" style="text-align: center;">So'nggi maktublarim</h2>
+      {% if reviews %}
+        <ul class="bd-review-grid">
+          {% for r in reviews %}
+          <li class="bd-review-card senti-{{ r.sentiment|default:'neutral' }}">
+            <div class="bd-rc-top">
+              <a href="{{ r.book.get_absolute_url }}" style="font-family:'Playfair Display',serif;font-weight:700;font-size:15px;color:var(--wine);border:none;">
+                {{ r.book.title }}
+              </a>
+              <span class="bd-rc-stars" style="margin-left:auto;">★ {{ r.rating }}</span>
+            </div>
+            {% if r.text %}<p class="bd-rc-text">{{ r.text|truncatewords:20 }}</p>{% endif %}
+            {% if r.sentiment %}<span class="senti-badge senti-{{ r.sentiment }}">{{ r.get_sentiment_display }}</span>{% endif %}
+            <span class="muted small">{{ r.created_at|naturaltime }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="lib-empty" style="margin-top: 10px;">
+          <span class="lib-empty__glyph">✍</span>
+          <p>Hali maktub yo'q</p>
+          <small>Arxivga qaytib, ilk xulosangizni yozing.</small>
+        </div>
+      {% endif %}
+    </section>
+
+    {# So'nggi buyurtmalar #}
+    <section>
+      <h2 class="bd-section-label" style="text-align: center;">So'nggi buyurtmalar</h2>
+      {% if orders %}
+        <ul class="order-list">
+          {% for o in orders %}
+          <li class="order-row">
+            <div>
+              <strong style="font-family:'Playfair Display',serif;">Maktub #{{ o.pk }}</strong>
+              <span class="muted small" style="margin-left:8px;">{{ o.created_at|date:"d.m.Y" }}</span>
+              <span class="muted small" style="margin-left:8px;">· {{ o.item_count }} ta jild</span>
+            </div>
+            <div class="right">
+              <span style="font-weight:600;">{{ o.total|intcomma }} so'm</span>
+              <a class="btn" style="padding:4px 12px;font-size:13px;"
+                 href="{% url 'orders_history:detail' o.pk %}">Ko'rish →</a>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="lib-empty" style="margin-top: 10px;">
+          <span class="lib-empty__glyph">📜</span>
+          <p>Hech narsa xarid qilinmagan</p>
+          <small>Arxiv katalogidan kitob buyurtma qilib ko'ring.</small>
+        </div>
+      {% endif %}
+    </section>
+
+  </main>
+</div>
+
+{% endblock %}

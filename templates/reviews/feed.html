@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Sharhlar oqimi — OmniBook{% endblock %}
+{% block content %}
+
+<section class="lib-header">
+  <div class="lib-header__inner">
+    <div class="lib-header__ornament" aria-hidden="true">⁂</div>
+    <h1 class="display">Mijozlar Maktublari</h1>
+    <p class="lede" style="margin: 0 auto; font-style: italic;">«Aziz kitobxonlarimizning asarlar haqidagi xolis fikrlari va mulohazalari»</p>
+  </div>
+</section>
+
+<section class="section" style="margin-top: 32px;">
+  <ul class="review-list wide">
+    {% for r in reviews %}
+    <li class="review-card" style="padding: 24px;">
+      <header style="margin-bottom: 12px; border-bottom: 1px dotted var(--rule); padding-bottom: 12px;">
+        <span class="muted small" style="letter-spacing: .1em; text-transform: uppercase;">Muallif:</span>
+        <strong style="font-family: 'Playfair Display', serif; font-size: 18px; color: var(--ink);">{{ r.user.username }}</strong>
+        <span class="muted small" style="margin: 0 8px;">—</span>
+        <span class="muted small" style="letter-spacing: .1em; text-transform: uppercase;">Asar:</span>
+        <a class="muted" style="font-style: italic; font-weight: 500;" href="{{ r.book.get_absolute_url }}">{{ r.book.title }}</a>
+        <div style="margin-top: 8px; display: flex; align-items: center; justify-content: space-between;">
+          <span class="rating" style="font-size: 16px;">
+            {% for i in "12345" %}
+              {% if forloop.counter <= r.rating %}★{% else %}<span class="muted">☆</span>{% endif %}
+            {% endfor %}
+          </span>
+          <span class="muted small">{{ r.created_at|date:"d M, Y" }}</span>
+        </div>
+      </header>
+      <div class="prose" style="font-size: 17px;">
+        <p>{{ r.text|linebreaksbr }}</p>
+      </div>
+    </li>
+    {% empty %}
+      <div class="lib-empty">
+        <span class="lib-empty__glyph">✍</span>
+        <p>Hozircha maktublar yo'q.</p>
+        <small>Birinchi bo'lib o'z fikringizni bildiring.</small>
+      </div>
+    {% endfor %}
+  </ul>
+</section>
+
+{% endblock %}

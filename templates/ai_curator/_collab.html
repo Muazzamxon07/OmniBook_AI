@@ -1,0 +1,10 @@
+{% if results %}
+<section class="collab-section">
+  <h2 class="section-title"><span>👥 Siz kabi kitobxonlar yoqtirdi</span></h2>
+  <div class="book-grid">
+    {% for score, book in results %}
+      {% include "books/_card.html" with book=book %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}

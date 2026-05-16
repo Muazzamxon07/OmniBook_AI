@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Buyurtmalarim — OmniBook{% endblock %}
+{% block content %}
+
+<section class="lib-header">
+  <div class="lib-header__inner">
+    <div class="lib-header__ornament" aria-hidden="true">❦</div>
+    <h1 class="display">Buyurtmalar Jurnali</h1>
+    <p class="lede" style="margin: 0 auto; font-style: italic;">
+      «Xarid qilingan asarlar va buyurtmalar tarixi bitilgan sahifa»
+    </p>
+  </div>
+</section>
+
+<section class="section" style="margin-top: 32px;">
+  {% if orders %}
+    <ul class="order-list">
+      {% for o in orders %}
+      <li class="order-row">
+        <div class="left">
+          <a href="{% url 'orders_history:detail' o.pk %}"><strong>Maktub/Buyurtma #{{ o.pk }}</strong></a>
+          <p class="muted small">{{ o.created_at|naturaltime }} · {{ o.items.count }} ta jild</p>
+        </div>
+        <div class="right">
+          <span class="senti-badge senti-{% if o.status == 'delivered' %}positive{% elif o.status == 'cancelled' %}negative{% else %}neutral{% endif %}">{{ o.get_status_display }}</span>
+          <strong>{{ o.total|intcomma }} soʻm</strong>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="lib-empty">
+      <span class="lib-empty__glyph">📜</span>
+      <p>Jurnalimiz bo'sh</p>
+      <small>Siz hali hech qanday asar xarid qilmadingiz.</small>
+      <br><br>
+      <a class="btn primary" href="{% url 'books:list' %}">Arxivga o'tish</a>
+    </div>
+  {% endif %}
+</section>
+
+{% endblock %}

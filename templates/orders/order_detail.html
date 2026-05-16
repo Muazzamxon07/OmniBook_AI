@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Buyurtma #{{ order.pk }} — OmniBook{% endblock %}
+{% block content %}
+
+<section class="lib-header">
+  <div class="lib-header__inner">
+    <div class="lib-header__ornament" aria-hidden="true">✉</div>
+    <h1 class="display">{{ order.get_status_display }}</h1>
+    <p class="lede" style="margin: 0 auto; font-style: italic;">
+      «Maktub/Buyurtma #{{ order.pk }} — {{ order.created_at|date:"d M, Y" }}»
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="order-detail">
+    <div>
+      <h3 class="section-title"><span>Kitoblar</span></h3>
+      <ul class="checkout-list">
+        {% for it in order.items.all %}
+        <li>
+          <span>{{ it.quantity }}× <a href="{{ it.book.get_absolute_url }}">{{ it.title_snapshot }}</a></span>
+          <strong>{{ it.subtotal|intcomma }} soʻm</strong>
+        </li>
+        {% endfor %}
+      </ul>
+      <p class="checkout-total">Jami: <strong>{{ order.total|intcomma }} soʻm</strong></p>
+    </div>
+    <aside>
+      <h3 class="section-title"><span>Yetkazish</span></h3>
+      <p><strong>{{ order.full_name }}</strong></p>
+      <p>{{ order.phone }}</p>
+      <p>{{ order.shipping_address|linebreaksbr }}</p>
+      {% if order.note %}<p class="muted"><em>«{{ order.note }}»</em></p>{% endif %}
+    </aside>
+  </div>
+  <p><a class="btn ghost" href="{% url 'orders_history:list' %}">← Barcha buyurtmalar</a></p>
+</section>
+
+{% endblock %}

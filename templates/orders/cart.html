@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Savat — OmniBook{% endblock %}
+{% block content %}
+
+<section class="lib-header">
+  <div class="lib-header__inner">
+    <div class="lib-header__ornament" aria-hidden="true">⌘</div>
+    <h1 class="display">Tanlangan asarlar</h1>
+    <p class="lede" style="margin: 0 auto; font-style: italic;">
+      «Xarid qilish uchun ajratib qo'yilgan nodir jildlar ro'yxati»
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  {% if items %}
+    <table class="cart-table">
+      <thead>
+        <tr><th>Kitob</th><th>Narx</th><th>Soni</th><th>Jami</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for it in items %}
+        <tr>
+          <td>
+            <a href="{{ it.book.get_absolute_url }}"><strong>{{ it.book.title }}</strong></a>
+            <p class="muted small">
+              {% for a in it.book.authors.all %}{{ a.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+            </p>
+          </td>
+          <td>{{ it.book.price|intcomma }} soʻm</td>
+          <td>
+            <form method="post" action="{% url 'orders:update' it.id %}" class="qty-form">
+              {% csrf_token %}
+              <input type="number" name="quantity" value="{{ it.quantity }}" min="0" max="{{ it.book.stock }}" />
+              <button class="link-btn" type="submit">↻</button>
+            </form>
+          </td>
+          <td><strong>{{ it.subtotal|intcomma }} soʻm</strong></td>
+          <td>
+            <form method="post" action="{% url 'orders:remove' it.id %}" class="inline-form">
+              {% csrf_token %}
+              <button class="link-btn" type="submit" title="Olib tashlash">✕</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3" class="muted">Jami:</td>
+          <td colspan="2"><strong class="price-lg">{{ cart.total|intcomma }} soʻm</strong></td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="cart-actions">
+      <a class="btn ghost" href="{% url 'books:list' %}">← Xaridni davom ettirish</a>
+      <a class="btn primary" href="{% url 'orders:checkout' %}">Buyurtmani rasmiylashtirish</a>
+    </div>
+  {% else %}
+    <div class="placeholder-card">
+      <p class="ornament">❦ ❧ ❦</p>
+      <p class="muted">Savatingiz boʻsh. <a href="{% url 'books:list' %}">Kutubxonaga oʻting</a> va birinchi kitobni tanlang.</p>
+    </div>
+  {% endif %}
+</section>
+
+{% endblock %}

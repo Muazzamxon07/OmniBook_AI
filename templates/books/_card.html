@@ -1,0 +1,22 @@
+{% load humanize %}
+<a class="book-card" href="{{ book.get_absolute_url }}">
+  <div class="cover">
+    {% if book.cover %}
+      <img src="{{ book.cover.url }}" alt="{{ book.title }}" />
+    {% else %}
+      <div class="cover-fallback">
+        <span class="cover-glyph">❝</span>
+        <span class="cover-title">{{ book.title|truncatechars:30 }}</span>
+      </div>
+    {% endif %}
+  </div>
+  <div class="meta">
+    <h3 class="title">{{ book.title }}</h3>
+    <p class="byline">
+      {% for a in book.authors.all %}{{ a.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+    </p>
+    <p class="price">
+      {% if book.price %}{{ book.price|intcomma }} soʻm{% else %}—{% endif %}
+    </p>
+  </div>
+</a>
